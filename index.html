@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Exam: Tissue Accumulations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90" alt="Medical Icon"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Tissue Accumulations Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    const quizTitle = "Tissue Accumulations - Pathology";
+
+    const mcqQuestions = [
+        { 
+            question: "Which of the following conditions is considered a result of reversible cell injury prior to adaptation or progression to irreversible injury?", 
+            options: ["Necrosis", "Apoptosis", "Tissue accumulations", "Severe progressive injury"], 
+            correct: 2, 
+            explanation: "بص يا دكتور، لو ركزت في المخطط بتاع الـ Cell injury هتلاقي إن الخلية الطبيعية لما بتتعرض لـ Mild transient injurious agent بيحصلها Reversible injury، ومن ضمن التغيرات دي بيحصل Tissue accumulations. لكن الـ Necrosis والـ Apoptosis دول بيحصلوا لما الخلية توصل لمرحلة الـ Irreversible cell injury يعني إصابة لا رجعة فيها. الشرح هنا لازم يكون دقيق عشان دي أساسيات الباثولوجي. [Page: 4]" 
+        },
+        { 
+            question: "A microscopic examination of a liver biopsy shows swollen cells with clear cytoplasmic vacuoles. This finding is most characteristic of which of the following conditions?", 
+            options: ["Amyloidosis", "Hyalinosis", "Glycogen storage disease", "Hemosiderosis"], 
+            correct: 2, 
+            explanation: "يا بطل، الـ Glycogen storage diseases بتعمل مشكلة في الـ metabolism بتاع الجليكوجين، فبيتراكم جوه الخلية. تحت الميكروسكوب، التراكم ده بيخلي الخلايا منفوخة (swollen) ومليانة بـ clear cytoplasmic vacuoles يعني فجوات شفافة في السيتوبلازم. أما الـ Hyalinosis بيدي شكل homogenous eosinophilic والـ Amyloidosis بيبقى extracellular، والـ Hemosiderosis بيدي لون بني. ركز في الفروقات دي كويس جداً! [Page: 7]" 
+        },
+        { 
+            question: "Signet-ring cells, which are cells distended to the point where their nucleus is pushed to the periphery, are typically associated with the accumulation of:", 
+            options: ["Glycogen", "Mucin (Glycoprotein)", "Lipochrome", "Urates"], 
+            correct: 1, 
+            explanation: "دكتورنا الغالي، الـ Mucin ده عبارة عن Glycoprotein، ولما بيتراكم جوه الخلية بكميات كبيرة، بيزق النواة للطرف فبيخلي الخلية شبه الخاتم بالظبط عشان كده بنسميها Signet-ring cell. ده بنشوفه كتير في حالات زي الـ Mucoid carcinoma. وبالمناسبة الـ Mucin ده بيبقى pale grey transparent slimy fluid. لازم تتخيل الشكل عشان متنساهوش أبداً. [Page: 7]" 
+        },
+        { 
+            question: "Russell's bodies are an example of intracellular accumulation of which substance?", 
+            options: ["Proteins (Hyalinosis)", "Carbohydrates", "Pathological pigments", "Calcium"], 
+            correct: 0, 
+            explanation: "ركز معايا هنا، الـ Russell's bodies دي عبارة عن تجمع لبروتينات جوه خلايا البلازما الميتة (dead plasma cells) وبنشوفها في مرض اسمه Rhinoscleroma. ده يعتبر نوع من أنواع الـ Hyalinosis اللي بيظهر تحت الميكروسكوب بلون أحمر مع صبغة الـ eosin وبيبقى glassy و homogenous يعني متجانس ومفيش فيه أي تفاصيل خلوية. [Page: 9]" 
+        },
+        { 
+            question: "A 65-year-old male with benign prostatic hyperplasia has spherical, structureless deposits in his prostate glands. These deposits are known as Corpora amylacea. This is an example of:", 
+            options: ["Pathological calcification", "Hyalinosis", "Amyloidosis", "Gout"], 
+            correct: 1, 
+            explanation: "يا دكتور، الـ Corpora amylacea دي أجسام بنشوفها في البروستاتا المتضخمة (Benign prostatic hyperplasia) ودي بتمثل تجمع لبروتينات تندرج تحت تصنيف الـ Hyalinosis. الـ Hyalin material بتبقى glassy و refractile و homogenous. أوعى تتلخبط وتفتكرها Amyloidosis عشان الاسم فيه شبه، دي Hyalinosis صريح! [Page: 9]" 
+        },
+        { 
+            question: "What is the specific secondary structure into which abnormal amyloid fibrillar proteins typically fold?", 
+            options: ["Alpha-helix", "Beta-sheet", "Triple helix", "Globular configuration"], 
+            correct: 1, 
+            explanation: "معلومة في غاية الأهمية يا دكتور! الـ Amyloidosis بيحصل لما آلاف البروتينات تتطوى بشكل غلط (folds incorrectly) وتتحول لـ Beta-sheet بدل الـ structure الطبيعي بتاعها. الطية الغلط دي بتخلي الـ proteases مش قادرة تكسرها فبتتراكم برا الخلايا (Extracellular) وتبدأ تضغط على الأنسجة وتبوظ وظيفتها بالتدريج. ممنوع ننسى إنها Beta-sheet! [Page: 11]" 
+        },
+        { 
+            question: "Alzheimer's disease is associated with which category of amyloidosis?", 
+            options: ["Primary systemic amyloidosis", "Secondary systemic amyloidosis", "Heredofamilial amyloidosis", "Localized amyloidosis"], 
+            correct: 3, 
+            explanation: "مريض الألزهايمر بيحصل عنده تراكم للـ amyloid في المخ (Cerebral amyloidosis)، وده بنعتبره Localized amyloidosis يعني متركز في مكان واحد ومفيش انتشار في كل الجسم. على عكس الـ Systemic اللي بيضرب الجسم كله زي حالات الـ Multiple myeloma (Primary) أو مرض السل TB (Secondary). لازم نفرق بينهم كويس عشان الـ prognosis بيختلف تماماً! [Page: 13]" 
+        },
+        { 
+            question: "Secondary systemic amyloidosis (reactive amyloidosis) is characteristically associated with which of the following conditions?", 
+            options: ["Multiple myeloma", "Continuous tissue breakdown as in Tuberculosis (TB)", "Benign prostatic hyperplasia", "Vitamin D intoxication"], 
+            correct: 1, 
+            explanation: "دكتورنا، الـ Secondary amyloidosis أو النوع التفاعلي (Reactive) بيحصل دايماً مع الأمراض المزمنة اللي فيها تكسير مستمر في الأنسجة والتهاب مزمن زي مرض السل (Tuberculosis - TB). الخلايا بتطلع مواد تفاعلية بتتحول لـ amyloid وتترسب في الأنسجة. أما الـ Multiple myeloma فدي بتعمل Primary amyloidosis. ربط الأمراض ببعضها مهم جداً للتشخيص! [Page: 13]" 
+        },
+        { 
+            question: "Gross examination of a kidney affected by amyloidosis reveals a waxy appearance. If iodine is applied to the tissue, what color will it turn?", 
+            options: ["Apple green", "Salmon pink", "Brown", "Blue"], 
+            correct: 2, 
+            explanation: "تخيل معايا يا دكتور إنك في المشرحة وماسك نسيج مليان amyloid، شكله بيبقى عامل زي الشمع (waxy). لو حطيت عليه يود (Iodine) هيتحول للون البني (Brown). ولو حبيت تتأكد أكتر، حط حمض الكبريتيك (Sulphuric acid) بعد اليود، هتلاقي اللون البني ده قلب أزرق (Blue). دي الاختبارات العينية (Grossly) اللي بنعملها، ولازم تكون حافظها زي اسمك. [Page: 14]" 
+        },
+        { 
+            question: "A tissue biopsy from a patient suspected of having amyloidosis is stained with Congo red and viewed under polarized light. What is the pathognomonic finding?", 
+            options: ["Eosinophilic red", "Brown pigmentation", "Salmon pink", "Apple green birefringence"], 
+            correct: 3, 
+            explanation: "السؤال ده كلاسيكي وبيجي في كل الامتحانات! الـ Amyloidosis تحت الميكروسكوب العادي مع صبغة H&E بيبان Eosinophilic يعني لونه بمبي، ولما نصبغه بـ Congo red بيبان Salmon pink (زي لون السلمون). لكن الأهم والمميز جداً (pathognomonic) إننا لما نحطه تحت الـ Polarized light بيدينا لون أخضر تفاحي (Apple green). دي البصمة بتاعة الـ Amyloid ومفيش فيها نقاش! [Page: 15]" 
+        },
+        { 
+            question: "Which of the following is considered a gastrointestinal manifestation of progressive organ dysfunction due to amyloidosis?", 
+            options: ["Spastic paresis", "Orthostatic hypotension", "Alternating episodes of diarrhea and constipation", "Vitreous opacification"], 
+            correct: 2, 
+            explanation: "الـ Amyloid لما بيترسب في الأمعاء والجهاز الهضمي بيعمل مشاكل كتير بسبب الضغط على الأوعية الدموية والأعصاب، فالمريض بيعاني من Nausea, Vomiting, Early satiety وكمان Severe constipation أو Diarrhea، وممكن جداً تلاقي عنده Alternating episodes of diarrhea and constipation (يعني شوية إسهال وشوية إمساك). الباقي دول manifestations في الـ CNS والـ Autonomic والـ Ocular. لازم تربط الأعراض بالجهاز المصاب بدقة! [Page: 16]" 
+        },
+        { 
+            question: "Gout is characterized by a disturbance in the metabolism of which of the following substances?", 
+            options: ["Carbohydrates", "Lipids", "Purines", "Calcium"], 
+            correct: 2, 
+            explanation: "يا دكتور، الـ Gout أو النقرس ده مرض بيحصل بسبب خلل في الأيض (metabolism) بتاع البيورينات (Purines)، وده بيأدي لزيادة نسبة حمض اليوريك في الدم، وبعدين بيترسب في الأنسجة على هيئة Sodium urate. المشكلة دي ممكن تكون أولية (Primary) وراثية أو ثانوية (Secondary) بسبب تكسير الخلايا الزيادة. أوعى تتلخبط وتختار حاجة تانية، النقرس يعني Purine metabolism! [Page: 18, 20]" 
+        },
+        { 
+            question: "Which of the following conditions is considered a cause of secondary gout due to increased cellular destruction?", 
+            options: ["Familial decreased clearance", "Multiple myeloma", "Polycythemia rubra vera and leukemia", "Addison's disease"], 
+            correct: 2, 
+            explanation: "بص يا دكتور، النقرس الثانوي (Secondary Gout) بيحصل لما يكون فيه تكسير لخلايا كتير جداً في الجسم، والـ DNA بتاع الخلايا دي (اللي مليان Purines) بيتكسر وبيتحول لـ Uric acid. أشهر الأمثلة على ده هي سرطانات الدم زي الـ Leukemia والـ Polycythemia rubra vera. تكسير الخلايا المهول ده بيعمل حمل تقيل جداً على الكلى فبيترسب اليورات. [Page: 18]" 
+        },
+        { 
+            question: "Sodium urates in gout are characteristically deposited in which specific joint?", 
+            options: ["Knee joint", "Metatarsophalangeal joint of the big toe", "Hip joint", "Sacroiliac joint"], 
+            correct: 1, 
+            explanation: "المكان الأشهر والأكثر كلاسيكية لترسب أملاح اليورات في مريض النقرس هو المفصل المشطي السلامي لصباع الرجل الكبير (Metatarsophalangeal joint of big toe). المريض بيصحى من النوم بيصوت من الوجع في صباع رجله الكبير وبيبقى أحمر ومورم. الترسيب كمان ممكن يحصل في الجلد والكلى، بس المفصل ده هو العلامة المميزة جداً كلينيكياً ومينفعش دكتور يغلط فيها. [Page: 19]" 
+        },
+        { 
+            question: "Dystrophic calcification is defined as the deposition of calcium salts in:", 
+            options: ["Viable tissue with hypercalcemia", "Nonviable tissue with normal blood calcium level", "Viable tissue with normal blood calcium level", "Nonviable tissue with hypercalcemia"], 
+            correct: 1, 
+            explanation: "لازم نفرق كويس جداً بين أنواع التكلس! الـ Dystrophic calcification بيحصل في الأنسجة الميتة أو التالفة (Nonviable tissue) زي مثلاً الأنسجة اللي حصل فيها Necrosis، والمهم جداً إن مستوى الكالسيوم في الدم بيبقى طبيعي تماماً (Normal blood calcium level). المشكلة هنا في النسيج نفسه اللي باظ فبقى بيجذب الكالسيوم. ده عكس الـ Metastatic اللي المشكلة فيه بتبقى في زيادة الكالسيوم في الدم أصلاً. [Page: 22]" 
+        },
+        { 
+            question: "Which of the following is an example of dystrophic calcification?", 
+            options: ["Nephrocalcinosis", "Calcium deposition in lung alveoli", "Calcification of a dead bilharzial ova", "Calcification due to hypervitaminosis D"], 
+            correct: 2, 
+            explanation: "يا دكتورنا، بويضة البلهارسيا الميتة (Dead bilharzial ova) بتعتبر نسيج ميت (Nonviable)، وبالتالي ترسب الكالسيوم عليها بيعتبر Dystrophic calcification. بقية الاختيارات زي الـ Nephrocalcinosis أو ترسب الكالسيوم في حويصلات الرئة دي أمثلة على الـ Metastatic calcification اللي بيحصل في أنسجة حية بسبب زيادة الكالسيوم في الدم. الأمثلة دي بتيجي ياما في الامتحانات ولازم تتحفظ صم. [Page: 23, 24]" 
+        },
+        { 
+            question: "Metastatic calcification occurs due to hypercalcemia. Which of the following causes hypercalcemia by excess absorption of calcium from the intestine?", 
+            options: ["Hyperparathyroidism", "Prolonged immobilization in bed", "Bone destruction by malignant tumors", "Milk-alkali syndrome and Hypervitaminosis D"], 
+            correct: 3, 
+            explanation: "أسباب الـ Metastatic calcification بتتقسم لجزئين: يا إما الكالسيوم بيتم امتصاصه بزيادة من الأمعاء، يا إما بيطلع من العضم. اللي بيزود الامتصاص من الأمعاء هو التسمم بفيتامين د (Hypervitaminosis D) أو الـ Milk-alkali syndrome اللي بيحصل لما مريض قرحة المعدة يشرب لبن كتير مع أدوية فيها كربونات كالسيوم. أما الغدة الجار درقية والأورام دول بيسحبوا الكالسيوم من العضم! لازم تركز في الـ Mechanism! [Page: 24]" 
+        },
+        { 
+            question: "Which of the following is NOT a typical site for metastatic calcification?", 
+            options: ["Renal tubular epithelium (Nephrocalinosis)", "Arteries", "Mucosa of the stomach", "Old scars"], 
+            correct: 3, 
+            explanation: "السؤال ده محتاج تركيز! الـ Old scars أو الندبات القديمة دي تعتبر أنسجة تالفة وميتة، فترسب الكالسيوم فيها بيكون Dystrophic calcification ومش Metastatic. الـ Metastatic بيترسب في الأنسجة الحية السليمة زي الكلى (Nephrocalcinosis)، الرئة (Lung alveoli)، الشرايين، ومخاطية المعدة عشان دول فيهم تغيرات في الـ pH بتساعد على الترسب. الفهم هنا أهم من الحفظ بكتير. [Page: 23, 24]" 
+        },
+        { 
+            question: "Pathologic pigmentation can be exogenous or endogenous. Which of the following is an example of exogenous pigmentation caused by inhalation?", 
+            options: ["Plumbism", "Anthracosis", "Tattooing", "Lipochrome"], 
+            correct: 1, 
+            explanation: "الصبغات المرضية إما بتيجي من بره الجسم (Exogenous) أو بتتصنع جواه (Endogenous). الـ Anthracosis هو ترسب جزيئات الكربون في الرئة نتيجة استنشاق الدخان أو غبار الفحم (Inhalation)، وده أشهر مثال. الـ Plumbism بيحصل بالبلع (Ingestion)، والـ Tattooing بيحصل بالحقن في الجلد (Inoculation). وطبعاً الـ Lipochrome ده داخلي. التقسيمة دي في منتهى الأهمية. [Page: 28]" 
+        },
+        { 
+            question: "Melanin hyperpigmentation can be generalized or localized. Which of the following conditions is characterized by generalized melanin hyperpigmentation?", 
+            options: ["Nevus", "Melanoma", "Chloasma", "Addison's disease"], 
+            correct: 3, 
+            explanation: "مريض الـ Addison's disease (مرض أديسون) بيعاني من قصور في الغدة الكظرية، وده بيخلي الغدة النخامية تفرز ACTH و MSH بزيادة كـ Feedback، فبيحصل تحفيز لكل خلايا الميلانين في الجسم كله (Generalized hyperpigmentation). المريض لونه بيغمق كله. لكن الـ Nevus (الشامة)، والـ Melanoma، والـ Chloasma (كلف الحمل) دول كلهم Localized يعني في مناطق محددة بس في الجلد. [Page: 29]" 
+        },
+        { 
+            question: "Albinism is a genetic condition characterized by a lack of melanin production. How is it classified regarding melanin pigmentation?", 
+            options: ["Localized melanin hyperpigmentation", "Generalized melanin hypopigmentation", "Localized melanin hypopigmentation", "Generalized melanin hyperpigmentation"], 
+            correct: 1, 
+            explanation: "يا دكتور، المهق أو الـ Albinism ده مرض وراثي بيخلي الجسم كله مفيش فيه إنتاج لميلانين (في الشعر والجلد والعيون)، فبنعتبره Generalized melanin hypopigmentation (يعني نقص عام وشامل في صبغة الميلانين). على النقيض، مرض البهاق (Vitiligo) أو الـ Leucoderma بيبقوا Localized يعني بقع بيضا في أماكن معينة بس مش الجسم كله. [Page: 29]" 
+        },
+        { 
+            question: "Lipochrome (Lipofuscin) is an endogenous yellowish-brown fat-soluble pigment. Its accumulation intracellularly is primarily caused by:", 
+            options: ["Inborn error of metabolism", "Excess absorption of iron", "Wear and tear, aging, and wasting diseases", "Vitamin D intoxication"], 
+            correct: 2, 
+            explanation: "ركز معايا يا بطل، الـ Lipofuscin ده بنسميه صبغة العجز أو الإرهاق (Wear and tear pigment). لما الخلية بتعجز أو تتهالك، الأغشية بتاعتها (Phospholipids) بتتكسر، والخلايا المجاورة السليمة بتبلعها وتراكمها جواها. عشان كده بنشوفها في الناس الكبيرة في السن (Old age) وحالات الكانسر كاشيكسيا (Cancer cachexia) والأمراض المنهكة (Wasting diseases). ملهاش دعوة بالحديد أو فيتامين د نهائياً! [Page: 30]" 
+        },
+        { 
+            question: "A pathology report mentions 'intracellular accumulation of yellowish-brown pigment due to phagocytosed phospholipids from tissue breakdown.' This most accurately describes:", 
+            options: ["Hemosiderin", "Lipofuscin", "Anthracosis", "Melanin"], 
+            correct: 1, 
+            explanation: "نفس فكرة السؤال اللي فات بس بصيغة تانية. الـ Lipofuscin أو الـ Lipochrome هو اللي بينتج من تكسير الأغشية الخلوية (Phospholipids) وبيتراكم جوه الخلايا بلون بني مصفر (Yellowish-brown). الـ Hemosiderin ده بتاع الحديد ولونه بني بس ناتج عن تكسير الدم، والـ Anthracosis كربون أسود من بره الجسم، والميلانين صبغة طبيعية بتزيد في حالات معينة. لازم الدقة في التفاصيل المايكروسكوبية! [Page: 30]" 
+        },
+        { 
+            question: "Clinical Scenario: An 84-year-old man dies. At autopsy, his heart is small and dark brown on sectioning. Microscopically, there is light brown paranuclear pigment. Which of the following substances is mostly the cause?", 
+            options: ["Hemosiderin from iron overload", "Glycogen from a storage disease", "Lipochrome from 'wear and tear'", "Calcium deposition following necrosis"], 
+            correct: 2, 
+            explanation: "ده الكيس (Case scenario) الكلاسيكي بتاع الـ Brown Atrophy للقلب! راجل عجوز ٨٤ سنة، قلبه صغير (Atrophy) ولونه بني داكن (Brown)، وتحت الميكروسكوب في صبغة بنية جنب النواة (Paranuclear). ده فوراً Lipochrome (Lipofuscin) ناتج عن الـ Wear and tear أو الاستهلاك والشيخوخة. التشخيص ده مفيش فيه أي لخبطة وهو علامة مميزة جداً للـ aging في عضلة القلب. [Page: 5, 31]" 
+        },
+        { 
+            question: "Hemosiderosis is the deposition of hemosiderin. Under the microscope, it appears brown with H&E stain. Which special stain is used to confirm it by giving a dark blue color?", 
+            options: ["Congo red stain", "Periodic Acid-Schiff (PAS)", "Prussian Blue stain", "Sudan Black stain"], 
+            correct: 2, 
+            explanation: "لما بنشوف صبغة بنية جوه الخلايا بصبغة H&E، بنبقى محتارين هي Lipofuscin ولا Hemosiderin ولا Melanin. عشان نحسم القصة دي، بنستخدم صبغة اسمها Prussian Blue. لو الصبغة دي حديد (Hemosiderin)، هتتفاعل وتدينا لون أزرق غامق (Dark blue). أما الـ Congo red ده بتاع الـ Amyloidosis. ربط الصبغات بالمواد ده أساس شغلنا وممنوع ننساه! [Page: 32]" 
+        },
+        { 
+            question: "A patient presents with localized hemosiderosis. What is the most common underlying cause for this localized accumulation?", 
+            options: ["Repeated blood transfusions", "Localized hemorrhage", "Inborn error of metabolism", "Hemolytic anemia"], 
+            correct: 1, 
+            explanation: "يا دكتور، الـ Localized hemosiderosis يعني تراكم للحديد في مكان محدد، وده طبيعي جداً يحصل بعد أي نزيف موضعي (Localized hemorrhage) زي الكدمة العادية اللي بتزرق وبعدين تخضر وتصفر وتبقى بني بسبب تكسير كرات الدم الحمرا وتراكم الـ Hemosiderin في المكان ده بس. أما نقل الدم المتكرر أو تكسير الدم العام دول بيعملوا Generalized hemosiderosis في الجسم كله. [Page: 32]" 
+        },
+        { 
+            question: "Clinical Scenario: A 22-year-old woman has congenital anemia that has required multiple transfusions of RBCs for many years. Which of the following findings would most likely appear in her liver biopsy specimen?", 
+            options: ["Steatosis in hepatocytes", "Hemosiderin in hepatocytes", "Amyloid in the liver", "Glycogen in hepatocytes"], 
+            correct: 1, 
+            explanation: "دي حالة كلاسيكية لمريضة بتنقل دم كتير جداً (Multiple transfusions) على مدار سنين بسبب أنيميا وراثية. كرات الدم الحمرا اللي بتتنقل دي بتتكسر وبتطلع حديد، ومع الوقت الجسم مش بيعرف يتخلص من كل كمية الحديد دي فبيبدأ يخزنها في الأعضاء زي الكبد على هيئة Hemosiderin (ودا نوع اسمه Secondary generalized hemosiderosis). الحالة دي بتوريك إزاي نقل الدم المستمر ليه مضاعفات خطيرة لازم نتابعها! [Page: 33]" 
+        },
+        { 
+            question: "In Primary generalized hemosiderosis, the underlying cause of iron accumulation is typically:", 
+            options: ["Hemolytic anemia", "Repeated blood transfusions", "Inborn error of metabolism", "Chronic localized hemorrhage"], 
+            correct: 2, 
+            explanation: "يا بطل، التراكم العام للحديد (Generalized hemosiderosis) ممكن يكون أولي أو ثانوي. الأولي (Primary) ده بيحصل بسبب مشكلة جينية من الولادة (Inborn error of metabolism) بتخلي الجسم يمتص حديد أكتر من اللازم من غير أي داعي (زي مرض اسمه Hemochromatosis). أما الثانوي فبيحصل بسبب عوامل خارجية زي نقل الدم المكرر أو تكسير الدم المستمر. الفروق دي بتغير خطة العلاج 180 درجة! [Page: 32]" 
+        },
+        { 
+            question: "A 60-year-old male with a long history of multiple myeloma develops massive proteinuria and renal failure. Renal biopsy shows waxy, amorphous, eosinophilic extracellular deposits. What is the diagnosis?", 
+            options: ["Systemic Amyloidosis", "Hyalinosis", "Metastatic Calcification", "Glycogen storage disease"], 
+            correct: 0, 
+            explanation: "عظمة يا دكتور! المريض عنده Multiple myeloma (وده سبب رئيسي للـ Primary systemic amyloidosis) وبدأ يشتكي من مشاكل في الكلى زي الـ Proteinuria والـ Renal failure (وده من أهم الـ effects بتاعة ترسب الأميلويد). كمان نتيجة البيوبسي قالتلك extracellular eosinophilic deposits. مفيش أي تشخيص تاني ينفع غير الـ Amyloidosis. ربطنا السبب بالأعراض بالـ Histopathology في سؤال واحد، كفاءة عالية! [Page: 13, 15, 16]" 
+        },
+        { 
+            question: "Which of the following statements is TRUE regarding tissue accumulations?", 
+            options: ["Pathologic calcification always involves bone and teeth.", "Melanin hyperpigmentation can only be localized, never generalized.", "Gout affects the metatarsophalangeal joint of the big toe due to abnormal lipid metabolism.", "Hyalinosis involves the presence of a glassy, homogenous, structureless material that stains red with eosin."], 
+            correct: 3, 
+            explanation: "سؤال تجميعي ممتاز! الجملة الصحيحة الوحيدة هي إن الـ Hyalinosis بيظهر كمادة متجانسة وزجاجية بلون أحمر مع صبغة الأيوسين (H&E). باقي الجمل كلها غلط لأن: التكلس المرضي بيحصل في أي نسيج (غير) العضم والأسنان. الميلانين ممكن يزيد بشكل عام زي في مرض أديسون. والنقرس بيحصل بسبب مشكلة في أيض البيورينات (Purine) مش الدهون. دايماً اقرأ كل الاختيارات بتركيز عالي جداً. [Page: 9, 18, 22, 29]" 
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
